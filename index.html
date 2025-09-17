@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crescimento Exponencial | Calculadora de Juros Compostos</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Montserrat & Lato -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js para os Gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Definição da Paleta de Cores e Tipografia */
+        :root {
+            --bg-light: #F0F2F5;
+            --text-light: #0A2342;
+            --card-light: white;
+            --border-light: #D1D5DB;
+
+            --bg-dark: #0A2342;
+            --text-dark: #F0F2F5;
+            --card-dark: #102E52;
+            --border-dark: #3A577A;
+
+            --primary: #0A2342;
+            --accent: #2CA58D;
+            --accent-hover: #248a74;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-light);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .dark body {
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-montserrat {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* Fundo Geométrico Abstrato para a Secção Principal */
+        .hero-background {
+            background-color: var(--primary);
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* Estilos Personalizados */
+        .btn-teal {
+            background-color: var(--accent);
+            color: white;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .btn-teal:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+        
+        .card {
+            background-color: var(--card-light);
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: background-color 0.3s ease;
+        }
+        .dark .card { background-color: var(--card-dark); }
+        
+        .input-group { position: relative; }
+
+        .input-field {
+            border: 1px solid var(--border-light);
+            background-color: white;
+            color: var(--text-light);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            width: 100%;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .dark .input-field {
+            border-color: var(--border-dark);
+            background-color: var(--card-dark);
+            color: var(--text-dark);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(44, 165, 141, 0.2);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6B7280;
+        }
+        .dark .input-icon { color: #A0AEC0; }
+        
+        /* Botões de Perfil */
+        .profile-btn {
+            border: 2px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+        .dark .profile-btn { border-color: var(--border-dark); }
+
+        .profile-btn.active {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .profile-btn:not(.active):hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Dark Mode Toggle */
+        #theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    
+    <!-- Botão Dark Mode -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="theme-toggle" class="p-2 rounded-full text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+            <svg id="theme-toggle-dark-icon" class="hidden h-6 w-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+            <svg id="theme-toggle-light-icon" class="hidden h-6 w-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 10.607a1 1 0 011.414 0l.707-.707a1 1 0 111.414 1.414l-.707.707a1 1 0 01-1.414 0zM10 18a1 1 0 01-1-1v-1a1 1 0 112 0v1a1 1 0 01-1 1zM3 11a1 1 0 100 2h1a1 1 0 100-2H3z"></path></svg>
+        </button>
+    </div>
+
+    <!-- Wrapper Principal -->
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Secção Principal (Hero) -->
+        <header class="hero-background text-white text-center py-20 sm:py-28 my-8 rounded-2xl">
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight mb-4">
+                Visualize o Poder dos Juros Compostos
+            </h1>
+            <p class="text-lg sm:text-xl max-w-2xl mx-auto text-gray-300">
+                A ferramenta definitiva para planear o seu futuro financeiro e ver o seu património crescer exponencialmente.
+            </p>
+        </header>
+
+        <!-- Calculadora e Resultados -->
+        <main class="grid grid-cols-1 lg:grid-cols-5 gap-8 mb-16">
+
+            <!-- Secção da Calculadora -->
+            <section class="lg:col-span-2 card p-8 self-start">
+                <h2 class="text-2xl font-bold mb-6 text-center">Calcular o Seu Crescimento</h2>
+                
+                <!-- Perfil de Investidor -->
+                <div class="mb-6">
+                    <label class="block text-sm font-bold mb-3 text-center">Qual o seu perfil de investidor?</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button class="profile-btn p-2 rounded-lg text-sm" data-rate="5">Conservador</button>
+                        <button class="profile-btn p-2 rounded-lg text-sm active" data-rate="8">Moderado</button>
+                        <button class="profile-btn p-2 rounded-lg text-sm" data-rate="11">Arrojado</button>
+                    </div>
+                </div>
+
+                <form id="calculator-form" class="space-y-6">
+                    <!-- Valor Inicial -->
+                    <div>
+                        <label for="initialValue" class="block text-sm font-bold mb-2">Valor Inicial (€)</label>
+                        <div class="input-group">
+                            <div class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg></div>
+                            <input type="number" id="initialValue" name="initialValue" class="input-field" placeholder="Ex: 5000" required>
+                        </div>
+                    </div>
+                    <!-- Aporte Mensal -->
+                    <div>
+                        <label for="monthlyContribution" class="block text-sm font-bold mb-2">Aporte Mensal (€)</label>
+                        <div class="input-group">
+                           <div class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></div>
+                            <input type="number" id="monthlyContribution" name="monthlyContribution" class="input-field" placeholder="Ex: 250" required>
+                        </div>
+                    </div>
+                    <!-- Tipo de Taxa -->
+                    <div>
+                        <label class="block text-sm font-bold mb-2">Tipo de Taxa de Juro</label>
+                        <div class="flex items-center space-x-4">
+                            <label class="flex items-center cursor-pointer"><input type="radio" name="rateType" value="manual" class="h-4 w-4 text-[#2CA58D] focus:ring-[#2CA58D]" checked><span class="ml-2 text-sm">Manual</span></label>
+                            <label class="flex items-center cursor-pointer"><input type="radio" name="rateType" value="etf" class="h-4 w-4 text-[#2CA58D] focus:ring-[#2CA58D]"><span class="ml-2 text-sm">ETFs Populares</span></label>
+                        </div>
+                    </div>
+                    <!-- Taxa de Juros (Manual) -->
+                    <div id="manualRateContainer">
+                        <label for="interestRate" class="block text-sm font-bold mb-2">Taxa de Juros Anual (%)</label>
+                        <div class="input-group">
+                            <div class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg></div>
+                            <input type="number" id="interestRate" name="interestRate" step="0.1" class="input-field" placeholder="Ex: 8" value="8">
+                        </div>
+                    </div>
+                    <!-- Seleção de ETF -->
+                    <div id="etfRateContainer" class="hidden">
+                        <label for="etfSelect" class="block text-sm font-bold mb-2">Selecione um ETF</label>
+                        <select id="etfSelect" name="etfSelect" class="input-field !pl-4">
+                            <option value="9">iShares Core MSCI World (IWDA) - ~9%</option>
+                            <option value="11">Vanguard S&P 500 (VUSA) - ~11%</option>
+                            <option value="7">iShares MSCI EM (EMIM) - ~7%</option>
+                            <option value="10">iShares Ibovespa (BOVA11) - ~10%</option>
+                        </select>
+                    </div>
+                    <!-- Período -->
+                    <div>
+                        <label for="period" class="block text-sm font-bold mb-2">Período (Anos)</label>
+                        <div class="input-group">
+                           <div class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>
+                            <input type="number" id="period" name="period" class="input-field" placeholder="Ex: 20" required>
+                        </div>
+                    </div>
+                    <!-- Botão CTA -->
+                    <button type="submit" class="w-full btn-teal font-montserrat font-bold py-3 px-4 rounded-lg shadow-md mt-4">Calcular Agora</button>
+                </form>
+            </section>
+
+            <!-- Secção de Resultados -->
+            <section id="results-section" class="lg:col-span-3 card p-8 hidden">
+                <h2 class="text-2xl font-bold mb-6 text-center">A Sua Projeção de Crescimento</h2>
+                
+                <!-- Resumo Animado -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 text-center gap-4 mb-8">
+                    <div>
+                        <h3 class="text-sm uppercase text-gray-500 dark:text-gray-400">Total Investido</h3>
+                        <p id="total-invested" class="text-2xl font-bold"></p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm uppercase text-gray-500 dark:text-gray-400">Juros Ganhos</h3>
+                        <p id="total-interest" class="text-2xl font-bold text-green-500"></p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm uppercase text-gray-500 dark:text-gray-400">Saldo Final</h3>
+                        <p id="final-balance" class="text-2xl font-bold text-[#2CA58D]"></p>
+                    </div>
+                </div>
+
+                <!-- Gráficos -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+                    <div class="md:col-span-3"><canvas id="growthChart"></canvas></div>
+                    <div class="md:col-span-2 flex items-center justify-center"><canvas id="pieChart"></canvas></div>
+                </div>
+
+                <!-- Tabela de Resultados -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs uppercase bg-gray-100 dark:bg-gray-700">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 rounded-l-lg">Ano</th>
+                                <th scope="col" class="px-6 py-3">Total Investido</th>
+                                <th scope="col" class="px-6 py-3">Total em Juros</th>
+                                <th scope="col" class="px-6 py-3 rounded-r-lg">Saldo Final</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+            
+             <!-- Placeholder Inicial dos Resultados -->
+            <section id="results-placeholder" class="lg:col-span-3 card p-8 flex flex-col items-center justify-center text-center">
+                <svg class="w-24 h-24 text-gray-300 dark:text-gray-600 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h12M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-12a2.25 2.25 0 01-2.25-2.25V3.75m16.5 0v16.5M3.75 20.25h16.5" /></svg>
+                <h3 class="text-xl font-bold text-gray-600 dark:text-gray-300">Os seus resultados aparecerão aqui.</h3>
+                <p class="text-gray-500 dark:text-gray-400 mt-2">Preencha os campos e clique em 'Calcular Agora' para ver a magia acontecer.</p>
+            </section>
+        </main>
+    </div>
+
+    <!-- Secção Explicativa e Testemunhos -->
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- A 8ª Maravilha do Mundo -->
+            <div class="card p-8">
+                 <h2 class="text-2xl font-bold mb-4 text-center">A 8ª Maravilha do Mundo</h2>
+                 <p class="text-center text-gray-600 dark:text-gray-300">Albert Einstein chamou aos juros compostos a oitava maravilha do mundo. Porquê? Porque é o seu dinheiro a trabalhar para si. Começa como uma bola de neve, mas com o tempo, transforma-se numa avalanche de crescimento, onde os juros que ganha começam eles próprios a gerar mais juros.</p>
+            </div>
+            <!-- Testemunhos -->
+            <div class="card p-8">
+                 <h2 class="text-2xl font-bold mb-4 text-center">O Que Dizem os Utilizadores</h2>
+                 <div class="relative">
+                     <p class="text-center italic text-gray-600 dark:text-gray-300">"Finalmente uma ferramenta que me mostra, sem rodeios, o potencial dos meus investimentos. Essencial para quem, como eu, quer planear o futuro a sério."</p>
+                     <p class="text-center font-bold mt-4">- Joana S., 32 anos, Lisboa</p>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticker de Ações -->
+    <section class="py-4 bg-[#0A2342]">
+        <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>{"symbols": [{"proName": "FOREXCOM:SPXUSD","title": "S&P 500"},{"proName": "NASDAQ:AAPL","title": "Apple"},{"proName": "NASDAQ:GOOGL","title": "Google"},{"proName": "NASDAQ:MSFT","title": "Microsoft"},{"description": "Galp Energia","proName": "EURONEXT:GALP"},{"description": "EDP Renováveis","proName": "EURONEXT:EDPR"},{"description": "Petrobras","proName": "BMFBOVESPA:PETR4"},{"description": "Itaú Unibanco","proName": "BMFBOVESPA:ITUB4"}],"showSymbolLogo": true,"colorTheme": "dark","isTransparent": true,"displayMode": "adaptive","locale": "pt"}</script></div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="bg-[#0A2342] text-white py-6 pt-0">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm">
+            <p>&copy; 2025 Crescimento Exponencial. Todos os direitos reservados.</p>
+            <a href="#" class="underline hover:text-[#2CA58D] transition-colors mt-2 inline-block">Política de Privacidade</a>
+        </div>
+    </footer>
+
+    <!-- Lógica da Calculadora e Melhorias -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('calculator-form');
+            const resultsSection = document.getElementById('results-section');
+            const resultsPlaceholder = document.getElementById('results-placeholder');
+            const tableBody = document.getElementById('results-table-body');
+            const growthChartCanvas = document.getElementById('growthChart');
+            const pieChartCanvas = document.getElementById('pieChart');
+            let growthChart, pieChart;
+
+            // --- Lógica Dark Mode ---
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const darkIcon = document.getElementById('theme-toggle-dark-icon');
+            const lightIcon = document.getElementById('theme-toggle-light-icon');
+            
+            if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                lightIcon.classList.remove('hidden');
+                document.documentElement.classList.add('dark');
+            } else {
+                darkIcon.classList.remove('hidden');
+                document.documentElement.classList.remove('dark');
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                darkIcon.classList.toggle('hidden');
+                lightIcon.classList.toggle('hidden');
+                if (localStorage.getItem('color-theme')) {
+                    if (localStorage.getItem('color-theme') === 'light') {
+                        document.documentElement.classList.add('dark');
+                        localStorage.setItem('color-theme', 'dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.setItem('color-theme', 'light');
+                    }
+                } else {
+                    if (document.documentElement.classList.contains('dark')) {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.setItem('color-theme', 'light');
+                    } else {
+                        document.documentElement.classList.add('dark');
+                        localStorage.setItem('color-theme', 'dark');
+                    }
+                }
+            });
+
+            // --- Lógica Perfil de Investidor ---
+            const profileButtons = document.querySelectorAll('.profile-btn');
+            const interestRateInput = document.getElementById('interestRate');
+            const manualRateRadio = document.querySelector('input[name="rateType"][value="manual"]');
+            
+            profileButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    profileButtons.forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+                    interestRateInput.value = e.target.dataset.rate;
+                    manualRateRadio.click();
+                });
+            });
+
+            // --- Lógica da Calculadora (Alternar Taxa) ---
+            const rateTypeRadios = document.querySelectorAll('input[name="rateType"]');
+            const manualRateContainer = document.getElementById('manualRateContainer');
+            const etfRateContainer = document.getElementById('etfRateContainer');
+            rateTypeRadios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.value === 'manual') {
+                        manualRateContainer.classList.remove('hidden');
+                        etfRateContainer.classList.add('hidden');
+                    } else {
+                        manualRateContainer.classList.add('hidden');
+                        etfRateContainer.classList.remove('hidden');
+                    }
+                });
+            });
+            manualRateRadio.dispatchEvent(new Event('change'));
+
+            // --- Submissão do Formulário ---
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const initialValue = parseFloat(document.getElementById('initialValue').value) || 0;
+                const monthlyContribution = parseFloat(document.getElementById('monthlyContribution').value) || 0;
+                const period = parseInt(document.getElementById('period').value) || 0;
+                
+                let interestRate = 0;
+                if (document.querySelector('input[name="rateType"]:checked').value === 'manual') {
+                    interestRate = parseFloat(interestRateInput.value) / 100 || 0;
+                } else {
+                    interestRate = parseFloat(document.getElementById('etfSelect').value) / 100 || 0;
+                }
+
+                if (period === 0) return;
+                const results = calculateCompoundInterest(initialValue, monthlyContribution, interestRate, period);
+                displayResults(results);
+            });
+
+            function calculateCompoundInterest(initial, monthly, rate, years) {
+                const data = [];
+                let balance = initial;
+                let totalInvested = initial;
+                for (let year = 1; year <= years; year++) {
+                    for (let month = 1; month <= 12; month++) {
+                        balance += monthly;
+                        totalInvested += monthly;
+                        balance += balance * (rate / 12);
+                    }
+                    data.push({
+                        year: year,
+                        totalInvested: parseFloat(totalInvested.toFixed(2)),
+                        totalInterest: parseFloat((balance - totalInvested).toFixed(2)),
+                        finalBalance: parseFloat(balance.toFixed(2))
+                    });
+                }
+                return data;
+            }
+            
+            function animateValue(obj, start, end, duration) {
+              let startTimestamp = null;
+              const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                obj.innerHTML = formatCurrency(value);
+                if (progress < 1) {
+                  window.requestAnimationFrame(step);
+                } else {
+                  obj.innerHTML = formatCurrency(end); // Garante o valor final exato
+                }
+              };
+              window.requestAnimationFrame(step);
+            }
+
+            function displayResults(results) {
+                resultsSection.classList.remove('hidden');
+                resultsPlaceholder.classList.add('hidden');
+                tableBody.innerHTML = '';
+                
+                results.forEach(result => {
+                    tableBody.innerHTML += `<tr class="border-b dark:border-gray-700"><td class="px-6 py-4 font-medium">${result.year}</td><td class="px-6 py-4">${formatCurrency(result.totalInvested)}</td><td class="px-6 py-4 text-green-500 font-bold">${formatCurrency(result.totalInterest)}</td><td class="px-6 py-4 font-bold text-[#2CA58D]">${formatCurrency(result.finalBalance)}</td></tr>`;
+                });
+
+                const finalResult = results[results.length - 1];
+                animateValue(document.getElementById('total-invested'), 0, finalResult.totalInvested, 1500);
+                animateValue(document.getElementById('total-interest'), 0, finalResult.totalInterest, 1500);
+                animateValue(document.getElementById('final-balance'), 0, finalResult.finalBalance, 1500);
+
+                // Gráfico de Linhas
+                if (growthChart) growthChart.destroy();
+                growthChart = new Chart(growthChartCanvas.getContext('2d'), { type: 'line', data: { labels: results.map(r => `Ano ${r.year}`), datasets: [{ label: 'Total Investido', data: results.map(r => r.totalInvested), borderColor: '#6B7280', backgroundColor: 'rgba(107, 114, 128, 0.1)', fill: true, tension: 0.3 }, { label: 'Saldo Final', data: results.map(r => r.finalBalance), borderColor: '#2CA58D', backgroundColor: 'rgba(44, 165, 141, 0.2)', fill: true, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: document.documentElement.classList.contains('dark') ? 'white' : 'black' } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatCurrency(c.parsed.y)}` } } }, scales: { y: { ticks: { callback: v => formatCurrency(v), color: document.documentElement.classList.contains('dark') ? 'white' : 'black' } }, x: { ticks: { color: document.documentElement.classList.contains('dark') ? 'white' : 'black' } } } } });
+
+                // Gráfico de Pizza
+                if (pieChart) pieChart.destroy();
+                pieChart = new Chart(pieChartCanvas.getContext('2d'), { type: 'doughnut', data: { labels: ['Total Investido', 'Juros Ganhos'], datasets: [{ data: [finalResult.totalInvested, finalResult.totalInterest], backgroundColor: ['#6B7280', '#2CA58D'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: document.documentElement.classList.contains('dark') ? 'white' : 'black' } } } } });
+            }
+            
+            function formatCurrency(value) {
+                return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(value);
+            }
+        });
+    </script>
+</body>
+</html>
+
+
